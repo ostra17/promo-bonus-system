@@ -9,17 +9,18 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 text-white min-h-screen p-8">
+
     <div id="app" class="max-w-4xl mx-auto space-y-6">
         
         <!-- Header & Balance -->
         <div class="flex justify-between items-center bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
             <div>
-                <h1 class="text-2xl font-bold">Гравець: {{ user.name }}</h1>
-                <p class="text-sm text-gray-400">{{ user.email }}</p>
+                <h1 class="text-2xl font-bold">Гравець: @{{ user.name }}</h1>
+                <p class="text-sm text-gray-400">@{{ user.email }}</p>
             </div>
             <div class="text-right">
                 <span class="text-xs text-gray-400 block uppercase font-semibold">Ваш Баланс</span>
-                <span class="text-3xl font-extrabold text-green-400">${{ parseFloat(balance).toFixed(2) }}</span>
+                <span class="text-3xl font-extrabold text-green-400">@{{ formatCurrency(balance) }}</span>
             </div>
         </div>
 
@@ -40,7 +41,7 @@
             <!-- Status Alert -->
             <div v-if="message.text" :class="message.isError ? 'bg-red-900/50 border-red-500 text-red-200' : 'bg-green-900/50 border-green-500 text-green-200'" 
                  class="mt-4 p-4 rounded-lg border text-sm">
-                {{ message.text }}
+                @{{ message.text }}
             </div>
         </div>
 
@@ -68,13 +69,13 @@
                     </thead>
                     <tbody>
                         <tr v-for="item in history" :key="item.id" class="border-b border-gray-700">
-                            <td class="p-3">{{ formatDate(item.created_at) }}</td>
-                            <td class="p-3 font-mono font-bold">{{ item.promocode ? item.promocode.code : 'N/A' }}</td>
-                            <td class="p-3 text-green-400">+${{ parseFloat(item.bonus_amount).toFixed(2) }}</td>
+                            <td class="p-3">@{{ formatDate(item.created_at) }}</td>
+                            <td class="p-3 font-mono font-bold">@{{ item.promocode ? item.promocode.code : 'N/A' }}</td>
+                            <td class="p-3 text-green-400">+@{{ formatCurrency(item.bonus_amount) }}</td>
                             <td class="p-3">
                                 <span :class="item.status === 'claimed' ? 'bg-green-900/80 text-green-300' : 'bg-red-900/80 text-red-300'" 
                                       class="px-2.5 py-1 rounded-full text-xs font-semibold">
-                                    {{ item.status }}
+                                    @{{ item.status }}
                                 </span>
                             </td>
                             <td class="p-3 text-right">
@@ -153,6 +154,9 @@
                         const msg = err.response && err.response.data.message ? err.response.data.message : 'Помилка при скасуванні';
                         alert(msg);
                     }
+                },
+                formatCurrency(val) {
+                    return '$' + parseFloat(val || 0).toFixed(2);
                 },
                 formatDate(dateStr) {
                     return new Date(dateStr).toLocaleString('uk-UA');
